@@ -10,6 +10,8 @@ interface EyeSceneProps {
 
 function ProceduralEye({ scrollProgress }: EyeSceneProps) {
   const eyeGroup = useRef<THREE.Group>(null);
+  const irisRef = useRef<THREE.Mesh>(null);
+  const corneaRef = useRef<THREE.Mesh>(null);
   const scanRingRef = useRef<THREE.Mesh>(null);
   const heatmapRef = useRef<THREE.Mesh>(null);
 
@@ -86,57 +88,69 @@ function ProceduralEye({ scrollProgress }: EyeSceneProps) {
   useFrame((state) => {
     const p = Math.min(Math.max(scrollProgress, 0), 1);
 
-    // Camera travels from outside (z=4.2) through pupil into fundus (z=0.35)
-    const targetZ = THREE.MathUtils.lerp(4.2, 0.35, Math.min(p / 0.65, 1));
-    state.camera.position.z = THREE.MathUtils.lerp(state.camera.position.z, targetZ, 0.08);
+    // Camera travels smoothly from outside (z=5.3) through pupil into fundus (z=0.45)
+    const zoomProgress = Math.min(Math.max((p - 0.08) / 0.45, 0), 1);
+    const targetZ = THREE.MathUtils.lerp(5.3, 0.45, zoomProgress);
+    state.camera.position.z = THREE.MathUtils.lerp(state.camera.position.z, targetZ, 0.1);
     state.camera.position.x = THREE.MathUtils.lerp(
       state.camera.position.x,
-      p < 0.25 ? state.pointer.x * 0.35 : 0,
-      0.06
+      p < 0.2 ? state.pointer.x * 0.3 : 0,
+      0.08
     );
     state.camera.position.y = THREE.MathUtils.lerp(
       state.camera.position.y,
-      p < 0.25 ? state.pointer.y * 0.25 : 0,
-      0.06
+      p < 0.2 ? state.pointer.y * 0.22 : 0,
+      0.08
     );
     state.camera.lookAt(0, 0, -1.4);
 
-    // Iris follows pointer gently at 0% scroll
+    // Iris follows pointer gently at 0% scroll and fades out once inside the pupil
     if (eyeGroup.current) {
-      const pointerStrength = Math.max(0, 1 - p * 3);
+      const pointerStrength = Math.max(0, 1 - p * 4);
       eyeGroup.current.rotation.y = THREE.MathUtils.lerp(
         eyeGroup.current.rotation.y,
-        state.pointer.x * 0.32 * pointerStrength,
+        state.pointer.x * 0.3 * pointerStrength,
         0.08
       );
       eyeGroup.current.rotation.x = THREE.MathUtils.lerp(
         eyeGroup.current.rotation.x,
-        -state.pointer.y * 0.24 * pointerStrength,
+        -state.pointer.y * 0.22 * pointerStrength,
         0.08
       );
     }
 
-    // Teal scan ring sweeps at 60%-90%
+    if (irisRef.current) {
+      const irisMat = irisRef.current.material as THREE.MeshStandardMaterial;
+      const irisOpacity = p < 0.22 ? 1 : Math.max(0, 1 - (p - 0.22) / 0.18);
+      irisMat.opacity = irisOpacity;
+      irisRef.current.visible = irisOpacity > 0.02;
+    }
+
+    if (corneaRef.current) {
+      corneaRef.current.visible = p < 0.38;
+    }
+
+    // Teal scan ring sweeps at 58%-95%
     if (scanRingRef.current) {
-      const scanActive = p >= 0.55 && p <= 0.95;
+      const scanActive = p >= 0.58 && p <= 0.96;
       scanRingRef.current.visible = scanActive;
-      const sweep = Math.sin(state.clock.elapsedTime * 2.2) * 0.55;
+      const sweep = Math.sin(state.clock.elapsedTime * 2.4) * 0.55;
       scanRingRef.current.position.y = sweep;
     }
 
     // Amber Grad-CAM attention glow fades in 75%-100%
     if (heatmapRef.current) {
       const mat = heatmapRef.current.material as THREE.MeshBasicMaterial;
-      const targetOpacity = p > 0.72 ? Math.min((p - 0.72) / 0.25, 0.62) : 0;
-      mat.opacity = THREE.MathUtils.lerp(mat.opacity, targetOpacity, 0.08);
+      const targetOpacity = p > 0.72 ? Math.min((p - 0.72) / 0.24, 0.65) : 0;
+      mat.opacity = THREE.MathUtils.lerp(mat.opacity, targetOpacity, 0.1);
     }
   });
 
   return (
     <group ref={eyeGroup}>
       {/* Outer glass-like cornea / sclera shell */}
-      <mesh>
-        <sphereGeometry args={[1.65, 48, 48]} />
+      <mesh ref={corneaRef}>
+        <sphereGeometry args={[1.55, 48, 48]} />
         <meshPhysicalMaterial
           color="#b9e6f2"
           transmission={0.86}
@@ -150,9 +164,9 @@ function ProceduralEye({ scrollProgress }: EyeSceneProps) {
       </mesh>
 
       {/* Iris ring */}
-      <mesh position={[0, 0, 1.48]}>
+      <mesh ref={irisRef} position={[0, 0, 1.38]}>
         <ringGeometry args={[0.26, 0.64, 48]} />
-        <meshStandardMaterial color="#1f6f78" roughness={0.45} metalness={0.1} side={THREE.DoubleSide} />
+        <meshStandardMaterial color="#1f6f78" roughness={0.45} metalness={0.1} transparent opacity={1} side={THREE.DoubleSide} />
       </mesh>
 
       {/* Inner curved fundus backdrop */}
@@ -199,7 +213,8 @@ export default function EyeHeroCanvas({ scrollProgress }: EyeSceneProps) {
   return (
     <Canvas
       dpr={[1, 1.5]}
-      camera={{ position: [0, 0, 4.2], fov: 42 }}
+      style={{ width: '100%', height: '100%' }}
+      camera={{ position: [0, 0, 5.3], fov: 42 }}
       gl={{ antialias: true, alpha: true }}
       aria-label="Interactive 3D illustration of retinal screening inside the eye"
     >

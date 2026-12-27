@@ -72,13 +72,13 @@ export const Topbar: React.FC<TopbarProps> = ({
       </button>
 
       {/* Breadcrumbs */}
-      <nav aria-label="Breadcrumb" className="flex-1 min-w-0">
+      <nav aria-label="Breadcrumb" className="flex-1 min-w-0 overflow-hidden">
         {breadcrumbs.length > 0 ? (
-          <ol className="flex items-center gap-1.5 text-sm" role="list">
+          <ol className="flex items-center gap-1.5 text-xs sm:text-sm min-w-0 truncate" role="list">
             {breadcrumbs.map((crumb, index) => {
               const isLast = index === breadcrumbs.length - 1;
               return (
-                <li key={index} className="flex items-center gap-1.5">
+                <li key={index} className="flex items-center gap-1.5 min-w-0">
                   {index > 0 && (
                     <ChevronRight
                       size={14}
@@ -88,7 +88,7 @@ export const Topbar: React.FC<TopbarProps> = ({
                   )}
                   {isLast || !crumb.href ? (
                     <span
-                      className={isLast ? 'font-semibold text-[#102A43] truncate' : 'text-[#52606D]'}
+                      className={isLast ? 'font-semibold text-[#102A43] truncate' : 'text-[#52606D] truncate'}
                       aria-current={isLast ? 'page' : undefined}
                     >
                       {crumb.label}
@@ -96,7 +96,7 @@ export const Topbar: React.FC<TopbarProps> = ({
                   ) : (
                     <Link
                       href={crumb.href}
-                      className="text-[#52606D] hover:text-[#102A43] transition-colors hover:underline"
+                      className="text-[#52606D] hover:text-[#102A43] transition-colors hover:underline truncate"
                     >
                       {crumb.label}
                     </Link>
@@ -106,7 +106,7 @@ export const Topbar: React.FC<TopbarProps> = ({
             })}
           </ol>
         ) : (
-          <p className="text-sm font-semibold text-[#102A43]">NetraMitra</p>
+          <p className="text-sm font-semibold text-[#102A43] truncate">NetraMitra</p>
         )}
       </nav>
 

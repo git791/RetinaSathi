@@ -75,7 +75,7 @@ export const ReferralBadge: React.FC<ReferralBadgeProps> = ({
       role="status"
       aria-label={`Referral status: ${config.label}`}
       className={[
-        'inline-flex items-center gap-1.5 rounded-[6px] border',
+        'inline-flex items-center gap-1.5 rounded-[6px] border whitespace-nowrap shrink-0',
         padding, textSize, className,
       ].filter(Boolean).join(' ')}
       style={{
@@ -141,7 +141,7 @@ export const QualityBadge: React.FC<QualityBadgeProps> = ({
       role="status"
       aria-label={`Image quality: ${config.label}`}
       className={[
-        'inline-flex items-center gap-1.5 rounded-[6px] border',
+        'inline-flex items-center gap-1.5 rounded-[6px] border whitespace-nowrap shrink-0',
         padding, textSize, className,
       ].filter(Boolean).join(' ')}
       style={{
@@ -214,7 +214,7 @@ export const ReviewBadge: React.FC<ReviewBadgeProps> = ({
       role="status"
       aria-label={`Review status: ${config.label}`}
       className={[
-        'inline-flex items-center gap-1.5 rounded-[6px] border',
+        'inline-flex items-center gap-1.5 rounded-[6px] border whitespace-nowrap shrink-0',
         padding, textSize, className,
       ].filter(Boolean).join(' ')}
       style={{
@@ -265,7 +265,7 @@ export const DRLevelBadge: React.FC<DRLevelBadgeProps> = ({
       role="status"
       aria-label={`DR level ${level}: ${config.label}`}
       className={[
-        'inline-flex items-center gap-1.5 rounded-[6px] border font-mono-score',
+        'inline-flex items-center gap-1.5 rounded-[6px] border font-mono-score whitespace-nowrap shrink-0',
         padding, textSize, className,
       ].filter(Boolean).join(' ')}
       style={{
@@ -287,7 +287,7 @@ export const DemoBadge: React.FC<{ className?: string }> = ({ className = '' }) 
     role="status"
     aria-label="Demonstration data — not real patient data"
     className={[
-      'inline-flex items-center gap-1.5 px-2.5 py-1',
+      'inline-flex items-center gap-1.5 px-2.5 py-1 whitespace-nowrap shrink-0',
       'text-xs font-semibold rounded-[6px]',
       'bg-[#FEF3C7] text-[#B45309] border border-[#FCD34D]',
       'demo-pulse',

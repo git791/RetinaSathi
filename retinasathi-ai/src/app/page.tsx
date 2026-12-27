@@ -93,7 +93,7 @@ export default function LandingPage() {
       <PublicNav />
 
       {/* ─── Hero: "Into the eye" ───────────────────────────────────────────── */}
-      <section ref={heroContainerRef} className="relative lg:min-h-[210vh] border-b border-white/10">
+      <section ref={heroContainerRef} className="relative lg:min-h-[280vh] border-b border-white/10">
         <div className="lg:sticky lg:top-16 max-w-7xl mx-auto px-4 sm:px-6 py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Copy */}
           <div className="lg:col-span-6 space-y-6">
@@ -164,7 +164,7 @@ export default function LandingPage() {
 
           {/* Right 3D / Fallback Canvas */}
           <div className="lg:col-span-6">
-            <div className="relative aspect-square max-w-[520px] mx-auto rounded-[20px] border border-white/15 bg-radial from-[#12304A]/60 via-[#07131C] to-[#07131C] overflow-hidden">
+            <div className="relative w-full aspect-square max-w-[520px] mx-auto lg:ml-auto lg:mr-0 rounded-[20px] border border-white/15 bg-radial from-[#12304A]/60 via-[#07131C] to-[#07131C] overflow-hidden">
               {canRender3D ? (
                 <EyeHeroCanvas scrollProgress={scrollProgress} />
               ) : (
@@ -280,7 +280,7 @@ export default function LandingPage() {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="aspect-square max-w-[440px] mx-auto rounded-[20px] border border-white/15 bg-[#0A1B27] overflow-hidden relative">
+            <div className="w-full aspect-square max-w-[480px] mx-auto lg:ml-auto lg:mr-0 rounded-[20px] border border-white/15 bg-[#0A1B27] overflow-hidden relative">
               {canRender3D ? (
                 <SeverityRetinaCanvas level={severityLevel} />
               ) : (
@@ -310,7 +310,7 @@ export default function LandingPage() {
             <ScanLine className="text-[#4FD1C5]" size={24} aria-hidden />
             <h3 className="font-heading text-lg font-semibold">Fast Field Screening</h3>
             <p className="text-sm text-[#9FB3BD]">
-              Clinical routes load zero 3D bundles—keeping `/screening/new` light, high-contrast, and usable on low-end Android phones.
+              Clinical routes load zero 3D bundles, keeping the screening workflow light, high-contrast, and usable on low-end Android phones.
             </p>
           </div>
           <div className="p-6 rounded-[14px] bg-white/[0.04] border border-white/10 space-y-3">

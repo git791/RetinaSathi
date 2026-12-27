@@ -85,13 +85,13 @@ export const LanguageSwitcher: React.FC<{ variant?: 'dark' | 'light' }> = ({
             aria-pressed={active}
             aria-label={opt.name}
             className={[
-              'px-2.5 py-1.5 min-h-[32px] rounded-[6px] transition-colors focus-visible:outline-2 focus-visible:outline-[#0B6E6E]',
+              'px-1.5 sm:px-2.5 py-1 min-h-[30px] rounded-[6px] transition-colors focus-visible:outline-2 focus-visible:outline-[#0B6E6E] whitespace-nowrap',
               active
                 ? variant === 'dark'
                   ? 'bg-[#FFA552] text-[#07131C] font-semibold'
                   : 'bg-[#0B6E6E] text-white font-semibold'
                 : variant === 'dark'
-                  ? 'text-[#9FB3BD] hover:text-white'
+                  ? 'text-[#CBD5E1] hover:text-white'
                   : 'text-[#4A5C66] hover:text-[#10212B]',
             ].join(' ')}
           >
