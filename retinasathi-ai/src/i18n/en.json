@@ -1,0 +1,36 @@
+{
+  "brand": "NetraMitra",
+  "tagline": "Explainable retinal screening, closer to every community.",
+  "nav": {
+    "home": "Home",
+    "howItWorks": "How it works",
+    "overview": "Overview",
+    "newScreening": "New Screening",
+    "reviewQueue": "Review Queue",
+    "patients": "Patients",
+    "history": "History",
+    "reports": "Reports",
+    "analytics": "Analytics",
+    "simulation": "Simulation",
+    "settings": "Settings",
+    "help": "Help"
+  },
+  "hero": {
+    "eyebrow": "Smart India Hackathon 2026 · PS 26038",
+    "headline": "Explainable retinal screening, closer to every community.",
+    "subheadline": "Quality-gated fundus screening, MATLAB deep learning grading, and plain-language AI explanations built for rural primary healthcare centres.",
+    "ctaDemo": "Try a demo",
+    "ctaHow": "How it works",
+    "illustrationNote": "Illustration, not a real patient result."
+  },
+  "banners": {
+    "demoData": "Demo data — Dashboard, review queue, patients, and reports use sample records.",
+    "mockMode": "Mock mode: results are not real."
+  },
+  "result": {
+    "readAloud": "Read aloud",
+    "stopReading": "Stop reading",
+    "heatmapCaption": "Model attention, not lesion marking",
+    "explainButton": "Explain in simple words"
+  }
+}

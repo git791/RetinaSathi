@@ -20,7 +20,10 @@ import {
   UserCheck,
   Edit3,
   Stethoscope,
-  Info,
+  Check,
+  Circle,
+  ChevronsUp,
+  OctagonAlert,
 } from 'lucide-react';
 import type {
   ReferralStatus,
@@ -237,13 +240,13 @@ interface DRLevelBadgeProps {
 
 const drLevelConfig: Record<
   0 | 1 | 2 | 3 | 4,
-  { label: string; shortLabel: string; textColor: string; bgColor: string; borderColor: string }
+  { label: string; shortLabel: string; icon: React.ElementType; textColor: string; bgColor: string; borderColor: string }
 > = {
-  0: { label: 'No DR',             shortLabel: 'L0', textColor: '#15803D', bgColor: '#DCFCE7', borderColor: '#86EFAC' },
-  1: { label: 'Mild DR',           shortLabel: 'L1', textColor: '#B45309', bgColor: '#FEF3C7', borderColor: '#FCD34D' },
-  2: { label: 'Moderate DR',       shortLabel: 'L2', textColor: '#B45309', bgColor: '#FEF3C7', borderColor: '#FCD34D' },
-  3: { label: 'Severe DR',         shortLabel: 'L3', textColor: '#B91C1C', bgColor: '#FEE2E2', borderColor: '#FECACA' },
-  4: { label: 'Proliferative DR',  shortLabel: 'L4', textColor: '#B91C1C', bgColor: '#FEE2E2', borderColor: '#FECACA' },
+  0: { label: 'No DR',            shortLabel: 'L0', icon: Check,         textColor: '#1B5E3F', bgColor: '#E3F4EA', borderColor: '#A7DFC0' },
+  1: { label: 'Mild',             shortLabel: 'L1', icon: Circle,        textColor: '#285A8C', bgColor: '#E5F0FA', borderColor: '#B3D3EE' },
+  2: { label: 'Moderate',         shortLabel: 'L2', icon: AlertTriangle, textColor: '#735200', bgColor: '#FFF3CC', borderColor: '#F3D27A' },
+  3: { label: 'Severe',           shortLabel: 'L3', icon: ChevronsUp,    textColor: '#9A3F0B', bgColor: '#FFE8D9', borderColor: '#F6B892' },
+  4: { label: 'Proliferative',    shortLabel: 'L4', icon: OctagonAlert,  textColor: '#8E1B3A', bgColor: '#FCE4EA', borderColor: '#F0A8BA' },
 };
 
 export const DRLevelBadge: React.FC<DRLevelBadgeProps> = ({
@@ -253,6 +256,7 @@ export const DRLevelBadge: React.FC<DRLevelBadgeProps> = ({
   className = '',
 }) => {
   const config = drLevelConfig[level];
+  const Icon = config.icon;
   const textSize = size === 'sm' ? 'text-xs' : size === 'lg' ? 'text-sm font-semibold' : 'text-xs font-semibold';
   const padding  = size === 'sm' ? 'px-2 py-0.5' : size === 'lg' ? 'px-3 py-1.5' : 'px-2.5 py-1';
 
@@ -261,7 +265,7 @@ export const DRLevelBadge: React.FC<DRLevelBadgeProps> = ({
       role="status"
       aria-label={`DR level ${level}: ${config.label}`}
       className={[
-        'inline-flex items-center gap-1.5 rounded-[6px] border',
+        'inline-flex items-center gap-1.5 rounded-[6px] border font-mono-score',
         padding, textSize, className,
       ].filter(Boolean).join(' ')}
       style={{
@@ -270,7 +274,7 @@ export const DRLevelBadge: React.FC<DRLevelBadgeProps> = ({
         borderColor: config.borderColor,
       }}
     >
-      <Info size={size === 'sm' ? 12 : 14} aria-hidden />
+      <Icon size={size === 'sm' ? 12 : 14} aria-hidden />
       Level {level}{showClass ? ` · ${config.label}` : ''}
     </span>
   );

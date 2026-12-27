@@ -13,6 +13,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Menu, Circle, User, ChevronRight } from 'lucide-react';
+import { LanguageSwitcher } from '@/components/i18n/LanguageProvider';
 
 interface BreadcrumbItem {
   label: string;
@@ -109,8 +110,10 @@ export const Topbar: React.FC<TopbarProps> = ({
         )}
       </nav>
 
-      {/* Right side: system status + user */}
-      <div className="flex items-center gap-4 shrink-0">
+      {/* Right side: language + system status + user */}
+      <div className="flex items-center gap-3 shrink-0">
+        <LanguageSwitcher variant="light" />
+
         {/* System status */}
         <div
           className="hidden sm:flex items-center gap-1.5"

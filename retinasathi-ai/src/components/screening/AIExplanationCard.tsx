@@ -1,8 +1,9 @@
 'use client';
-import React, { useState } from 'react';
-import { Sparkles, AlertCircle, Loader2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Sparkles, AlertCircle, Loader2, Volume2, Square } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { useTranslation } from '@/components/i18n/LanguageProvider';
 import type { ScreeningResult } from '@/types/screening';
 
 interface AIExplanationCardProps {
@@ -14,6 +15,33 @@ export const AIExplanationCard: React.FC<AIExplanationCardProps> = ({ result }) 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [model, setModel] = useState<string | null>(null);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [canSpeak, setCanSpeak] = useState(false);
+  const { locale, t } = useTranslation();
+
+  useEffect(() => {
+    setCanSpeak(typeof window !== 'undefined' && 'speechSynthesis' in window);
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const handleReadAloud = () => {
+    if (!explanation || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(explanation);
+    utterance.lang = locale === 'hi' ? 'hi-IN' : locale === 'kn' ? 'kn-IN' : 'en-IN';
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+    setIsSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  };
 
   const handleExplain = async () => {
     setIsLoading(true);
@@ -87,7 +115,7 @@ export const AIExplanationCard: React.FC<AIExplanationCardProps> = ({ result }) 
             Generate a human-readable explanation of the AI screening result and model attention.
           </p>
           <Button onClick={handleExplain} variant="outline" size="sm" leftIcon={<Sparkles size={16} />}>
-            Explain AI Result
+            {t.result.explainButton}
           </Button>
         </div>
       )}
@@ -108,6 +136,19 @@ export const AIExplanationCard: React.FC<AIExplanationCardProps> = ({ result }) 
 
       {explanation && !isLoading && (
         <div className="space-y-4">
+          {canSpeak && (
+            <div className="flex justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleReadAloud}
+                leftIcon={isSpeaking ? <Square size={14} /> : <Volume2 size={14} />}
+              >
+                {isSpeaking ? t.result.stopReading : t.result.readAloud}
+              </Button>
+            </div>
+          )}
           <div className="p-4 rounded-md bg-gray-50 border whitespace-pre-wrap text-sm text-[#102A43] leading-relaxed">
             {explanation}
           </div>

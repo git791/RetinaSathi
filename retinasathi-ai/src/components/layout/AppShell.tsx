@@ -13,9 +13,10 @@
  *   - Tablet/mobile: sidebar slides in as overlay
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
+import { useTranslation } from '@/components/i18n/LanguageProvider';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -29,9 +30,25 @@ export const AppShell: React.FC<AppShellProps> = ({
   systemStatus = 'demo',
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [backendMockMode, setBackendMockMode] = useState(false);
+  const { t } = useTranslation();
+
+  useEffect(() => {
+    const mode = process.env.NEXT_PUBLIC_SCREENING_MODE || 'mock';
+    if (mode !== 'api') return;
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    fetch(`${apiUrl}/health`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && data.matlab === 'not_connected') {
+          setBackendMockMode(true);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   return (
-    <div className="flex h-full bg-[#F7FAFC] print:bg-white">
+    <div className="flex h-full bg-[#F6F8F7] text-[#10212B] print:bg-white">
       {/* Sidebar */}
       <div className="print:hidden">
         <Sidebar
@@ -49,17 +66,19 @@ export const AppShell: React.FC<AppShellProps> = ({
             onMobileMenuToggle={() => setMobileMenuOpen((o) => !o)}
             systemStatus={systemStatus}
           />
-          {systemStatus === 'demo' && (
+          {(systemStatus === 'demo' || backendMockMode) && (
             <div
               role="status"
               aria-live="polite"
-              className="bg-[#FFFBEB] border-b border-[#FDE68A] px-4 py-2 text-xs sm:text-sm text-[#92400E] flex items-center justify-center gap-2 text-center"
+              className="bg-[#FFFBEB] border-b border-[#FDE68A] px-4 py-2 text-xs sm:text-sm text-[#92400E] flex flex-wrap items-center justify-center gap-2 text-center"
             >
               <span className="inline-flex items-center px-2 py-0.5 rounded font-semibold bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B]/40">
                 Demo data
               </span>
               <span>
-                Mock mode active — sample records and simulated screening results are shown and are not real clinical outputs.
+                {backendMockMode
+                  ? t.banners.mockMode
+                  : `${t.banners.demoData} ${t.banners.mockMode}`}
               </span>
             </div>
           )}

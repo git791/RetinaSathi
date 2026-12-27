@@ -12,27 +12,41 @@
 
 @theme {
   /* ── Fonts ──────────────────────────────────────────────────────────────── */
-  --font-inter: var(--font-inter);
-  --font-source-sans: var(--font-source-sans);
+  --font-sora: var(--font-sora);
+  --font-atkinson: var(--font-atkinson);
+  --font-atkinson-mono: var(--font-atkinson-mono);
+  --font-devanagari: var(--font-devanagari);
+  --font-kannada: var(--font-kannada);
 
-  /* ── Primary palette ────────────────────────────────────────────────────── */
-  --color-navy:           #12304A;   /* Deep Clinical Navy — nav, headings, actions */
-  --color-navy-dark:      #0D2236;   /* Darker navy for hover states */
-  --color-navy-light:     #1A4060;   /* Lighter navy */
-  --color-teal:           #0F766E;   /* Primary interactive / active / verified */
-  --color-teal-dark:      #0D655E;   /* Teal hover */
+  /* ── Public Cinematic Front-Door Tokens ─────────────────────────────────── */
+  --color-night:          #07131C;
+  --color-mist:           #EAF2F4;
+  --color-mist-muted:     #9FB3BD;
+  --color-retina:         #FFA552;
+  --color-scan:           #4FD1C5;
+
+  /* ── Clinical App Tokens ────────────────────────────────────────────────── */
+  --color-paper:          #F6F8F7;
+  --color-ink:            #10212B;
+  --color-ink-muted:      #4A5C66;
+  --color-teal:           #0B6E6E;   /* Primary interactive / active / verified */
+  --color-teal-dark:      #085757;   /* Teal hover */
   --color-teal-light:     #14877E;   /* Teal lighter */
-  --color-sky:            #0EA5E9;   /* Secondary actions / info / links / charts */
-  --color-soft-teal:      #CCFBF1;   /* Selected states / non-critical panels */
 
-  /* ── Neutral palette ────────────────────────────────────────────────────── */
-  --color-background:     #F7FAFC;   /* Page background */
+  /* ── Legacy/Neutral aliases ─────────────────────────────────────────────── */
+  --color-navy:           #12304A;
+  --color-navy-dark:      #0D2236;
+  --color-navy-light:     #1A4060;
+  --color-sky:            #0EA5E9;
+  --color-soft-teal:      #CCFBF1;
+
+  --color-background:     #F6F8F7;   /* Page background (paper) */
   --color-surface:        #FFFFFF;   /* Card / panel surface */
   --color-border:         #D9E2EC;   /* Dividers, card borders */
   --color-border-strong:  #B8C5D0;   /* Stronger borders */
-  --color-text-primary:   #102A43;   /* Body text / headings */
-  --color-text-secondary: #52606D;   /* Supporting text */
-  --color-text-muted:     #7B8794;   /* Placeholders / timestamps */
+  --color-text-primary:   #10212B;   /* Body text / headings (ink) */
+  --color-text-secondary: #4A5C66;   /* Supporting text (ink-muted) */
+  --color-text-muted:     #64748B;   /* Placeholders / timestamps */
 
   /* ── Clinical status colors ─────────────────────────────────────────────── */
   /* SUCCESS / NON-REFERABLE */
@@ -93,16 +107,33 @@ html {
 
 body {
   height: 100%;
-  background-color: var(--color-background);
-  color: var(--color-text-primary);
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.6;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-atkinson), var(--font-devanagari), var(--font-kannada), ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
 }
 
-/* Source Sans 3 for clinical explanation/report content */
+.font-heading {
+  font-family: var(--font-sora), var(--font-devanagari), var(--font-kannada), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-mono-score {
+  font-family: var(--font-atkinson-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Source Sans / Atkinson for clinical explanation/report content */
 .font-clinical {
-  font-family: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-atkinson), var(--font-devanagari), var(--font-kannada), ui-sans-serif, system-ui, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ─── Scrollbars ─────────────────────────────────────────────────────────── */
