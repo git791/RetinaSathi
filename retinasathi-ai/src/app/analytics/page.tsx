@@ -319,8 +319,8 @@ export default function AnalyticsPage() {
                 {data.overrides.map((o) => (
                   <tr key={o.screeningId} className="border-b border-[#EEF4F9]">
                     <td className="py-2 font-mono text-xs">{o.screeningId}</td>
-                    <td className="py-2"><DRLevelBadge level={o.aiGrade as any} size="sm" showClass={false} /></td>
-                    <td className="py-2"><DRLevelBadge level={o.clinicianGrade as any} size="sm" showClass={false} /></td>
+                    <td className="py-2"><DRLevelBadge level={o.aiGrade as 0 | 1 | 2 | 3 | 4} size="sm" showClass={false} /></td>
+                    <td className="py-2"><DRLevelBadge level={o.clinicianGrade as 0 | 1 | 2 | 3 | 4} size="sm" showClass={false} /></td>
                     <td className="py-2 text-right font-bold text-[#B45309]">{o.diff} Level{o.diff > 1 ? 's' : ''}</td>
                   </tr>
                 ))}

@@ -30,24 +30,27 @@ export default function ReportDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadReport = useCallback(async () => {
-    try {
-      const res = await screeningService.getReport(screeningId);
-      if (res.success && res.data) {
-        setReport(res.data);
-      } else {
-        setError(res.error?.userMessage ?? 'Report not found.');
-      }
-    } catch {
-      setError('An unexpected error occurred.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [screeningId]);
-
   useEffect(() => {
-    loadReport();
-  }, [loadReport]);
+    let cancelled = false;
+    Promise.resolve().then(async () => {
+      try {
+        const res = await screeningService.getReport(screeningId);
+        if (cancelled) return;
+        if (res.success && res.data) {
+          setReport(res.data);
+        } else {
+          setError(res.error?.userMessage ?? 'Report not found.');
+        }
+      } catch {
+        if (!cancelled) setError('An unexpected error occurred.');
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [screeningId]);
 
   const handlePrint = () => {
     window.print();

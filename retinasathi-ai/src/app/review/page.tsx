@@ -43,21 +43,27 @@ export default function ReviewQueuePage() {
   const [filters, setFilters] = useState<ReviewQueueFilters>({ status: 'ALL', referralFilter: 'ALL', priority: 'ALL', query: '' });
   const [isLoading, setIsLoading] = useState(true);
 
-  const loadQueue = useCallback(async (f: ReviewQueueFilters) => {
-    setIsLoading(true);
-    try {
-      const [queueRes, summaryRes] = await Promise.all([
-        screeningService.getReviewQueue(f),
-        screeningService.getReviewQueueSummary(),
-      ]);
-      if (queueRes.success && queueRes.data) setCases(queueRes.data);
-      if (summaryRes.success && summaryRes.data) setSummary(summaryRes.data);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => { loadQueue(filters); }, [filters, loadQueue]);
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve().then(async () => {
+      if (cancelled) return;
+      setIsLoading(true);
+      try {
+        const [queueRes, summaryRes] = await Promise.all([
+          screeningService.getReviewQueue(filters),
+          screeningService.getReviewQueueSummary(),
+        ]);
+        if (cancelled) return;
+        if (queueRes.success && queueRes.data) setCases(queueRes.data);
+        if (summaryRes.success && summaryRes.data) setSummary(summaryRes.data);
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [filters]);
 
   const handleFiltersChange = (f: ReviewQueueFilters) => setFilters(f);
 

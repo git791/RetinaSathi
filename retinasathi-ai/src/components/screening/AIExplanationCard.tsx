@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { Sparkles, AlertCircle, Loader2, Volume2, Square } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -16,11 +16,14 @@ export const AIExplanationCard: React.FC<AIExplanationCardProps> = ({ result }) 
   const [error, setError] = useState<string | null>(null);
   const [model, setModel] = useState<string | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [canSpeak, setCanSpeak] = useState(false);
+  const canSpeak = useSyncExternalStore(
+    () => () => {},
+    () => typeof window !== 'undefined' && 'speechSynthesis' in window,
+    () => false
+  );
   const { locale, t } = useTranslation();
 
   useEffect(() => {
-    setCanSpeak(typeof window !== 'undefined' && 'speechSynthesis' in window);
     return () => {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
@@ -92,7 +95,7 @@ export const AIExplanationCard: React.FC<AIExplanationCardProps> = ({ result }) 
       } else {
         setError(data.error || 'AI explanation service unavailable');
       }
-    } catch (e: any) {
+    } catch {
       setError('AI explanation is currently unavailable. The original screening result and model-attention visualization remain available.');
     } finally {
       setIsLoading(false);

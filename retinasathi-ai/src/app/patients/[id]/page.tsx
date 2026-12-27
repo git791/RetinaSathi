@@ -67,21 +67,24 @@ export default function PatientDetailPage() {
   }, [patientId]);
 
   // Load History
-  const loadHistory = useCallback(async (f: PatientHistoryFilters) => {
-    setIsLoadingHistory(true);
-    try {
-      const res = await screeningService.getPatientScreeningHistory(patientId, f);
-      if (res.success && res.data) {
-        setHistory(res.data);
-      }
-    } finally {
-      setIsLoadingHistory(false);
-    }
-  }, [patientId]);
-
   useEffect(() => {
-    loadHistory(filters);
-  }, [filters, loadHistory]);
+    let cancelled = false;
+    Promise.resolve().then(async () => {
+      if (cancelled) return;
+      setIsLoadingHistory(true);
+      try {
+        const res = await screeningService.getPatientScreeningHistory(patientId, filters);
+        if (!cancelled && res.success && res.data) {
+          setHistory(res.data);
+        }
+      } finally {
+        if (!cancelled) setIsLoadingHistory(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [patientId, filters]);
 
   const setFilter = (patch: Partial<PatientHistoryFilters>) => setFilters({ ...filters, ...patch });
 

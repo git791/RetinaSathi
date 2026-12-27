@@ -147,7 +147,7 @@ export default function DashboardPage() {
       {/* ── KPI cards ────────────────────────────────────────────────────── */}
       <section aria-labelledby="kpi-heading" className="mb-6">
         <h2 id="kpi-heading" className="sr-only">
-          Today's screening overview
+          Today&apos;s screening overview
         </h2>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <KPICard

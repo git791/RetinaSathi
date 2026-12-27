@@ -190,12 +190,8 @@ export default function ClinicalReviewPage() {
     return () => { cancelled = true; };
   }, [screeningId]);
 
-  // If already completed — just load without startReview
-  useEffect(() => {
-    if (reviewCase?.reviewStatus === 'COMPLETED') {
-      setSubmitSuccess(true);
-    }
-  }, [reviewCase]);
+  // Compute derived completion flag without redundant setState in effect
+  const isCompletedReview = submitSuccess || reviewCase?.reviewStatus === 'COMPLETED';
 
   const handleSubmit = useCallback(async () => {
     if (!reviewCase) return;
@@ -321,7 +317,7 @@ export default function ClinicalReviewPage() {
             wasEnhanced={reviewCase.wasEnhanced}
           />
           <p className="mt-3 text-xs text-[#7B8794] font-clinical">
-            ℹ "Model Attention" highlights image regions that influenced the prediction.
+            ℹ &ldquo;Model Attention&rdquo; highlights image regions that influenced the prediction.
             This is not lesion segmentation — do not interpret highlighted areas as confirmed pathology.
           </p>
         </Card>

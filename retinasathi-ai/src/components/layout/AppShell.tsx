@@ -58,7 +58,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       </div>
 
       {/* Main column — offset by sidebar width on desktop */}
-      <div className="flex flex-col flex-1 min-h-0 lg:ml-[220px] print:ml-0 transition-[margin] duration-200">
+      <div className="flex flex-col flex-1 min-w-0 min-h-0 lg:ml-[220px] print:ml-0 transition-[margin] duration-200">
         {/* Topbar */}
         <div className="sticky top-0 z-20 print:hidden">
           <Topbar
@@ -86,7 +86,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
         {/* Scrollable main content */}
         <main
-          className="flex-1 overflow-y-auto print:overflow-visible"
+          className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden print:overflow-visible"
           id="main-content"
           tabIndex={-1}
         >
@@ -98,7 +98,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             Skip to main content
           </a>
 
-          <div className="px-6 py-6 max-w-[1400px] mx-auto animate-fade-in">
+          <div className="px-4 sm:px-6 py-6 max-w-[1400px] mx-auto min-w-0 animate-fade-in">
             {children}
           </div>
         </main>

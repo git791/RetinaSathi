@@ -44,10 +44,18 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
 
   // Measure image dimensions when preview URL changes
   useEffect(() => {
-    if (!previewUrl) { setDimensions(null); return; }
+    if (!previewUrl) return;
+    let cancelled = false;
     const img = new Image();
-    img.onload = () => setDimensions({ width: img.naturalWidth, height: img.naturalHeight });
+    img.onload = () => {
+      if (!cancelled) {
+        setDimensions({ width: img.naturalWidth, height: img.naturalHeight });
+      }
+    };
     img.src = previewUrl;
+    return () => {
+      cancelled = true;
+    };
   }, [previewUrl]);
 
   const validate = (file: File): string | null => {

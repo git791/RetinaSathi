@@ -27,12 +27,14 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [locale, setLocaleState] = useState<Locale>('en');
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem('netramitra_locale') as Locale | null;
-      if (saved && DICTS[saved]) {
-        setLocaleState(saved);
-      }
-    } catch {}
+    Promise.resolve().then(() => {
+      try {
+        const saved = window.localStorage.getItem('netramitra_locale') as Locale | null;
+        if (saved && DICTS[saved]) {
+          setLocaleState(saved);
+        }
+      } catch {}
+    });
   }, []);
 
   const setLocale = (loc: Locale) => {

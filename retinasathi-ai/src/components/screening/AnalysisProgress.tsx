@@ -29,24 +29,22 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({ isRunning })
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
-    if (!isRunning) {
-      setActiveIndex(PIPELINE_STAGES.length); // mark all complete
-      return;
-    }
-    setActiveIndex(0);
+    if (!isRunning) return;
     const timers = STAGE_DELAYS.map((delay, i) =>
       setTimeout(() => setActiveIndex(i), delay)
     );
     return () => timers.forEach(clearTimeout);
   }, [isRunning]);
 
+  const effectiveIndex = isRunning ? activeIndex : PIPELINE_STAGES.length;
+
   const stages: Stage[] = PIPELINE_STAGES.map((s, i) => ({
     id: s.id,
     label: s.label,
     status:
-      i < activeIndex
+      i < effectiveIndex
         ? 'complete'
-        : i === activeIndex && isRunning
+        : i === effectiveIndex && isRunning
         ? 'active'
         : !isRunning
         ? 'complete'

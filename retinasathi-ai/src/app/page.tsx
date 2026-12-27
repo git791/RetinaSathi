@@ -5,9 +5,9 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { motion } from 'motion/react';
 import {
   ArrowRight,
-  CheckCircle2,
   Eye,
   ScanLine,
   Sparkles,
@@ -89,12 +89,12 @@ export default function LandingPage() {
   const activeStageIndex = Math.min(4, Math.floor(scrollProgress * 5));
 
   return (
-    <div className="min-h-screen bg-[#07131C] text-[#EAF2F4]">
+    <div className="min-h-screen bg-[#07131C] text-[#EAF2F4] overflow-x-clip">
       <PublicNav />
 
       {/* ─── Hero: "Into the eye" ───────────────────────────────────────────── */}
-      <section ref={heroContainerRef} className="relative lg:min-h-[180vh] border-b border-white/10">
-        <div className="lg:sticky lg:top-16 max-w-7xl mx-auto px-4 sm:px-6 py-10 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <section ref={heroContainerRef} className="relative lg:min-h-[210vh] border-b border-white/10">
+        <div className="lg:sticky lg:top-16 max-w-7xl mx-auto px-4 sm:px-6 py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Copy */}
           <div className="lg:col-span-6 space-y-6">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/15 text-xs font-medium text-[#4FD1C5]">
@@ -145,14 +145,20 @@ export default function LandingPage() {
                   </button>
                 ))}
               </div>
-              <div className="p-4 rounded-[12px] bg-white/[0.04] border border-white/10">
+              <motion.div
+                key={activeStageIndex}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25 }}
+                className="p-4 rounded-[12px] bg-white/[0.04] border border-white/10"
+              >
                 <p className="font-heading text-sm font-semibold text-[#EAF2F4]">
                   {HERO_STAGES[activeStageIndex].title}
                 </p>
                 <p className="text-sm text-[#9FB3BD] mt-1">
                   {HERO_STAGES[activeStageIndex].desc}
                 </p>
-              </div>
+              </motion.div>
             </div>
           </div>
 
@@ -205,9 +211,14 @@ export default function LandingPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {PIPELINE_STEPS.map((step, idx) => (
-            <div
+            <motion.div
               key={step.label}
-              className="p-5 rounded-[14px] bg-white/[0.04] border border-white/10 hover:border-[#4FD1C5]/50 transition-transform duration-200 hover:-translate-y-1"
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.3, delay: idx * 0.05 }}
+              whileHover={{ y: -4 }}
+              className="p-5 rounded-[14px] bg-white/[0.04] border border-white/10 hover:border-[#4FD1C5]/50 transition-colors"
             >
               <span className="font-mono-score text-xs font-semibold text-[#4FD1C5]">
                 0{idx + 1}
@@ -216,7 +227,7 @@ export default function LandingPage() {
                 {step.label}
               </h3>
               <p className="text-sm text-[#9FB3BD] mt-1">{step.detail}</p>
-            </div>
+            </motion.div>
           ))}
         </div>
       </section>

@@ -34,21 +34,24 @@ export default function PatientsPage() {
     return () => clearTimeout(handler);
   }, [query]);
 
-  const loadPatients = useCallback(async (q: string) => {
-    setIsLoading(true);
-    try {
-      const res = await screeningService.getPatients(q);
-      if (res.success && res.data) {
-        setPatients(res.data);
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    loadPatients(debouncedQuery);
-  }, [debouncedQuery, loadPatients]);
+    let cancelled = false;
+    Promise.resolve().then(async () => {
+      if (cancelled) return;
+      setIsLoading(true);
+      try {
+        const res = await screeningService.getPatients(debouncedQuery);
+        if (!cancelled && res.success && res.data) {
+          setPatients(res.data);
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedQuery]);
 
   return (
     <AppShell breadcrumbs={BREADCRUMBS} systemStatus="demo">

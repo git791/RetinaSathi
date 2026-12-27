@@ -34,21 +34,27 @@ export default function ReportsPage() {
     return () => clearTimeout(handler);
   }, [filters.search]);
 
-  const loadReports = useCallback(async (f: ReportFilters) => {
-    setIsLoading(true);
-    try {
-      const res = await screeningService.getReports(f);
-      if (res.success && res.data) {
-        setReports(res.data);
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    loadReports({ status: filters.status, search: debouncedSearch });
-  }, [filters.status, debouncedSearch, loadReports]);
+    let cancelled = false;
+    Promise.resolve().then(async () => {
+      if (cancelled) return;
+      setIsLoading(true);
+      try {
+        const res = await screeningService.getReports({
+          status: filters.status,
+          search: debouncedSearch,
+        });
+        if (!cancelled && res.success && res.data) {
+          setReports(res.data);
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [filters.status, debouncedSearch]);
 
   return (
     <AppShell breadcrumbs={BREADCRUMBS} systemStatus="demo">

@@ -13,33 +13,74 @@ function ProceduralEye({ scrollProgress }: EyeSceneProps) {
   const scanRingRef = useRef<THREE.Mesh>(null);
   const heatmapRef = useRef<THREE.Mesh>(null);
 
-  // Branching vessel curves along the curved posterior fundus
-  const vesselLines = useMemo(() => {
-    const curves: THREE.CatmullRomCurve3[] = [
-      new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.35, -0.05, -1.35),
-        new THREE.Vector3(-0.1, 0.25, -1.42),
-        new THREE.Vector3(0.35, 0.55, -1.32),
-        new THREE.Vector3(0.75, 0.7, -1.1),
-      ]),
-      new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.35, -0.05, -1.35),
-        new THREE.Vector3(-0.05, -0.35, -1.41),
-        new THREE.Vector3(0.4, -0.58, -1.28),
-        new THREE.Vector3(0.8, -0.65, -1.05),
-      ]),
-      new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.35, -0.05, -1.35),
-        new THREE.Vector3(-0.65, 0.3, -1.25),
-        new THREE.Vector3(-0.95, 0.55, -0.95),
-      ]),
-      new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.35, -0.05, -1.35),
-        new THREE.Vector3(-0.68, -0.35, -1.22),
-        new THREE.Vector3(-0.95, -0.58, -0.92),
-      ]),
+  // Anatomically inspired superior/inferior temporal and nasal arcades branching from optic disc (-0.35, -0.05, -1.43)
+  const vesselTubes = useMemo(() => {
+    const disc = new THREE.Vector3(-0.35, -0.05, -1.42);
+    const specs: Array<{ pts: THREE.Vector3[]; radius: number }> = [
+      // Superior temporal arcade (arches up and around macula/fovea)
+      {
+        pts: [
+          disc,
+          new THREE.Vector3(-0.22, 0.24, -1.42),
+          new THREE.Vector3(0.12, 0.48, -1.36),
+          new THREE.Vector3(0.55, 0.42, -1.25),
+          new THREE.Vector3(0.86, 0.18, -1.1),
+        ],
+        radius: 0.015,
+      },
+      // Superior temporal secondary branch
+      {
+        pts: [
+          new THREE.Vector3(0.12, 0.48, -1.36),
+          new THREE.Vector3(0.32, 0.68, -1.23),
+          new THREE.Vector3(0.62, 0.78, -1.04),
+        ],
+        radius: 0.009,
+      },
+      // Inferior temporal arcade (arches down and around macula/fovea)
+      {
+        pts: [
+          disc,
+          new THREE.Vector3(-0.2, -0.32, -1.41),
+          new THREE.Vector3(0.16, -0.52, -1.34),
+          new THREE.Vector3(0.58, -0.44, -1.22),
+          new THREE.Vector3(0.86, -0.18, -1.08),
+        ],
+        radius: 0.015,
+      },
+      // Inferior temporal secondary branch
+      {
+        pts: [
+          new THREE.Vector3(0.16, -0.52, -1.34),
+          new THREE.Vector3(0.35, -0.72, -1.2),
+          new THREE.Vector3(0.64, -0.8, -1.0),
+        ],
+        radius: 0.009,
+      },
+      // Superior nasal branch
+      {
+        pts: [
+          disc,
+          new THREE.Vector3(-0.56, 0.22, -1.31),
+          new THREE.Vector3(-0.82, 0.48, -1.11),
+          new THREE.Vector3(-1.02, 0.62, -0.9),
+        ],
+        radius: 0.012,
+      },
+      // Inferior nasal branch
+      {
+        pts: [
+          disc,
+          new THREE.Vector3(-0.55, -0.28, -1.3),
+          new THREE.Vector3(-0.82, -0.52, -1.09),
+          new THREE.Vector3(-1.02, -0.66, -0.88),
+        ],
+        radius: 0.012,
+      },
     ];
-    return curves.map((c) => new THREE.TubeGeometry(c, 28, 0.014, 8, false));
+    return specs.map(
+      (s) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(s.pts), 32, s.radius, 8, false)
+    );
   }, []);
 
   useFrame((state) => {
@@ -133,7 +174,7 @@ function ProceduralEye({ scrollProgress }: EyeSceneProps) {
       </mesh>
 
       {/* Branching retinal vessels */}
-      {vesselLines.map((geo, idx) => (
+      {vesselTubes.map((geo, idx) => (
         <mesh key={idx} geometry={geo}>
           <meshStandardMaterial color="#c92a2a" roughness={0.5} />
         </mesh>

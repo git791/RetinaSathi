@@ -73,13 +73,13 @@
   --color-sidebar-active: #0F766E;   /* Active item highlight (teal) */
   --color-sidebar-hover:  rgba(255,255,255,0.06);
 
-  /* ── Spacing (8px base system) ──────────────────────────────────────────── */
-  --spacing-micro:  4px;
-  --spacing-sm:     8px;
-  --spacing-md:     16px;
-  --spacing-lg:     24px;
-  --spacing-xl:     32px;
-  --spacing-2xl:    48px;
+  /* ── Spacing (8px base system — prefixed --space-* so Tailwind max-w-* utilities are not overridden) */
+  --space-micro:  4px;
+  --space-sm:     8px;
+  --space-md:     16px;
+  --space-lg:     24px;
+  --space-xl:     32px;
+  --space-2xl:    48px;
 
   /* ── Border radius ──────────────────────────────────────────────────────── */
   --radius-card:    12px;
@@ -101,12 +101,14 @@
 
 html {
   height: 100%;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   height: 100%;
+  overflow-x: clip;
   background-color: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-atkinson), var(--font-devanagari), var(--font-kannada), ui-sans-serif, system-ui, sans-serif;

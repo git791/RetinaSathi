@@ -36,7 +36,6 @@ import {
   QUALITY_BORDERLINE,
   QUALITY_UNGRADABLE,
   DEMO_REVIEW_CASES,
-  DEMO_REVIEW_SUMMARY,
 } from '@/mock/demoData';
 
 // ─── Service Interface ────────────────────────────────────────────────────────
@@ -208,8 +207,9 @@ class MockScreeningService implements IScreeningService {
 
   async assessQuality(
     imageFile: File,
-    _patientData: PatientFormData
+    patientData: PatientFormData
   ): Promise<ApiResponse<QualityAssessment>> {
+    void patientData;
     if (!imageFile) {
       return fail('NO_IMAGE', 'No image provided', 'Please upload a retinal image to begin screening.');
     }
@@ -680,7 +680,12 @@ class MockScreeningService implements IScreeningService {
     const qualityGate = { totalReceived: filteredCases.length, good: 0, borderline: 0, enhanced: 0, ungradable: 0 };
     const reviewActivity = { pending: 0, inReview: 0, completed: 0, completionRate: 0 };
     const agreement = { agreed: 0, overridden: 0, unableToGrade: 0, totalCompleted: 0 };
-    const overrides: any[] = [];
+    const overrides: Array<{
+      screeningId: string;
+      aiGrade: number;
+      clinicianGrade: number;
+      diff: number;
+    }> = [];
     const confidenceDistribution = { '<70%': 0, '70-79%': 0, '80-89%': 0, '90-100%': 0 };
 
     for (const c of filteredCases) {
@@ -760,19 +765,97 @@ class MockScreeningService implements IScreeningService {
 
 // ─── API Service ──────────────────────────────────────────────────────────────
 
+interface BackendScreeningPayload {
+  screeningId: string;
+  status: 'COMPLETED' | 'UNGRADABLE' | 'ERROR';
+  quality: {
+    status: 'GOOD' | 'BORDERLINE' | 'UNGRADABLE';
+    score: number;
+    focusScore: number;
+    illuminationScore: number;
+    fovScore: number;
+    fovFraction: number;
+    action: 'PROCEED' | 'ENHANCE' | 'RECAPTURE';
+    message: string;
+  };
+  processedImage?: string | null;
+  aiResult?: {
+    predictedLevel: 0 | 1 | 2 | 3 | 4;
+    predictedClass: 'No DR' | 'Mild DR' | 'Moderate DR' | 'Severe DR' | 'Proliferative DR';
+    confidence: number;
+    referable: boolean;
+    referralStatus: 'REFERABLE' | 'NON-REFERABLE';
+    recommendation: string;
+  } | null;
+  explainability?: {
+    type: string;
+    image: string;
+  } | null;
+}
+
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+    reader.onerror = () => resolve('');
+    reader.readAsDataURL(file);
+  });
+}
+
+function mapQualityScoreStatus(score: number): 'GOOD' | 'BORDERLINE' | 'UNGRADABLE' {
+  if (score >= 0.7) return 'GOOD';
+  if (score >= 0.4) return 'BORDERLINE';
+  return 'UNGRADABLE';
+}
+
 export class ApiScreeningService extends MockScreeningService implements IScreeningService {
   private apiUrl: string;
+  private rawCache = new Map<string, BackendScreeningPayload>();
+  private fileToId = new WeakMap<File, string>();
+  private apiResults = new Map<string, ScreeningResult>();
 
   constructor() {
-    super(); 
+    super();
     this.apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
   }
 
-  async processScreening(patientId: string, imageFile: File): Promise<ApiResponse<ScreeningResult>> {
+  private saveResultToStorage(result: ScreeningResult) {
+    this.apiResults.set(result.screeningId, result);
+    if (typeof window !== 'undefined') {
+      try {
+        window.sessionStorage.setItem(
+          `netramitra_api_result_${result.screeningId}`,
+          JSON.stringify(result)
+        );
+      } catch {}
+    }
+  }
+
+  private loadResultFromStorage(screeningId: string): ScreeningResult | null {
+    const mem = this.apiResults.get(screeningId);
+    if (mem) return mem;
+    if (typeof window !== 'undefined') {
+      try {
+        const raw = window.sessionStorage.getItem(`netramitra_api_result_${screeningId}`);
+        if (raw) {
+          const parsed = JSON.parse(raw) as ScreeningResult;
+          this.apiResults.set(screeningId, parsed);
+          return parsed;
+        }
+      } catch {}
+    }
+    return null;
+  }
+
+  private async postScreening(
+    imageFile: File,
+    patientData: PatientFormData
+  ): Promise<ApiResponse<BackendScreeningPayload>> {
     try {
       const formData = new FormData();
       formData.append('image', imageFile);
-      if (patientId) formData.append('patient_id', patientId);
+      if (patientData.patientId) formData.append('patient_id', patientData.patientId);
+      if (patientData.eye) formData.append('eye', patientData.eye);
 
       const response = await fetch(`${this.apiUrl}/api/v1/screenings`, {
         method: 'POST',
@@ -780,45 +863,148 @@ export class ApiScreeningService extends MockScreeningService implements IScreen
       });
 
       if (!response.ok) {
-        let errorMsg = 'Failed to process screening via API';
+        let errorMsg = `Screening API error (${response.status})`;
         try {
-          const errorData = await response.json();
+          const errorData = (await response.json()) as { detail?: string };
           errorMsg = errorData.detail || errorMsg;
         } catch {}
         return fail('API_ERROR', errorMsg, errorMsg);
       }
 
-      const data = await response.json();
-      
-      const result: ScreeningResult = {
-        screeningId: data.screeningId,
-        patientId,
-        timestamp: new Date().toISOString(),
-        qualityStatus: data.quality.status,
-        qualityDetail: {
-          focusStatus: data.quality.focusScore > 0.5 ? 'GOOD' : 'BORDERLINE',
-          illuminationStatus: data.quality.illuminationScore > 0.5 ? 'GOOD' : 'BORDERLINE'
-        },
-        wasEnhanced: data.quality.action === 'ENHANCE',
-        predictedLevel: data.aiResult?.predictedLevel ?? null,
-        confidence: data.aiResult?.confidence ?? null,
-        referralStatus: data.aiResult?.referralStatus ?? null,
-        enhancedImageUrl: data.processedImage,
-        gradCAMUrl: data.explainability?.image,
-        hasGradCAM: !!data.explainability?.image,
-        predictedClass: data.aiResult?.predictedClass ?? null,
-        recommendation: data.aiResult?.recommendation ?? '',
-        qualityScore: data.quality.score ?? 1.0,
-      } as ScreeningResult;
-
-      // Ensure mock store tracks it so local UI continues to work flawlessly for histories
-      // @ts-ignore - bypassing private modifier in same file for this hack
-      this.sessionStore.set(result.screeningId, result);
-      return ok(result);
-
-    } catch (e: any) {
-      return fail('NETWORK_ERROR', 'Network error connecting to the screening API.', 'Network error connecting to the screening API.');
+      const data = (await response.json()) as BackendScreeningPayload;
+      this.rawCache.set(data.screeningId, data);
+      this.fileToId.set(imageFile, data.screeningId);
+      return ok(data);
+    } catch {
+      return fail(
+        'NETWORK_ERROR',
+        'Network error connecting to the screening API.',
+        'Unable to reach the screening backend. Please check that the API server is running.'
+      );
     }
+  }
+
+  override async assessQuality(
+    imageFile: File,
+    patientData: PatientFormData
+  ): Promise<ApiResponse<QualityAssessment>> {
+    if (!imageFile) {
+      return fail('NO_IMAGE', 'No image provided', 'Please upload a retinal image to begin screening.');
+    }
+
+    const res = await this.postScreening(imageFile, patientData);
+    if (!res.success || !res.data) {
+      return fail(
+        res.error?.code ?? 'API_ERROR',
+        res.error?.message ?? 'Screening API failed',
+        res.error?.userMessage ?? 'Screening API failed'
+      );
+    }
+
+    const q = res.data.quality;
+    const action: QualityAssessment['action'] =
+      q.action === 'RECAPTURE'
+        ? 'RECAPTURE'
+        : q.action === 'ENHANCE'
+          ? 'ENHANCE_AND_PROCEED'
+          : 'PROCEED';
+
+    const assessment: QualityAssessment = {
+      screeningId: res.data.screeningId,
+      overallStatus: q.status,
+      overallScore: q.score,
+      focusScore: q.focusScore,
+      focusStatus: mapQualityScoreStatus(q.focusScore),
+      illuminationScore: q.illuminationScore,
+      illuminationStatus: mapQualityScoreStatus(q.illuminationScore),
+      fieldOfViewScore: q.fovScore,
+      fieldOfViewStatus: mapQualityScoreStatus(q.fovScore),
+      action,
+      wasEnhanced: q.action === 'ENHANCE',
+      message: q.message || 'Image quality assessed.',
+      recaptureGuidance:
+        q.status === 'UNGRADABLE'
+          ? [q.message || 'Image quality is insufficient for grading. Please recapture.']
+          : undefined,
+    };
+
+    return ok(assessment);
+  }
+
+  override async startScreening(
+    imageFile: File,
+    patientData: PatientFormData,
+    quality: QualityAssessment
+  ): Promise<ApiResponse<ScreeningResult>> {
+    let payload = this.rawCache.get(quality.screeningId);
+    if (!payload) {
+      const existingId = this.fileToId.get(imageFile);
+      if (existingId) payload = this.rawCache.get(existingId);
+    }
+
+    if (!payload) {
+      const res = await this.postScreening(imageFile, patientData);
+      if (!res.success || !res.data) {
+        return fail(
+          res.error?.code ?? 'API_ERROR',
+          res.error?.message ?? 'Screening API failed',
+          res.error?.userMessage ?? 'Screening API failed'
+        );
+      }
+      payload = res.data;
+    }
+
+    if (payload.status === 'UNGRADABLE' || !payload.aiResult) {
+      return fail(
+        'UNGRADABLE',
+        'Image is ungradable',
+        payload.quality.message || 'Image could not be graded. Please recapture.'
+      );
+    }
+
+    const originalDataUrl = (await fileToDataUrl(imageFile)) || payload.processedImage || undefined;
+
+    const result: ScreeningResult = {
+      screeningId: payload.screeningId,
+      patientId: patientData.patientId || 'PT-UNKNOWN',
+      eye: (patientData.eye as 'LEFT' | 'RIGHT') || 'LEFT',
+      timestamp: new Date().toISOString(),
+      predictedLevel: payload.aiResult.predictedLevel,
+      predictedClass: payload.aiResult.predictedClass,
+      confidence: payload.aiResult.confidence,
+      referralStatus: payload.aiResult.referralStatus,
+      recommendation: payload.aiResult.recommendation,
+      qualityStatus: payload.quality.status,
+      qualityScore: payload.quality.score,
+      wasEnhanced: payload.quality.action === 'ENHANCE',
+      qualityDetail: {
+        focusScore: payload.quality.focusScore,
+        focusStatus: mapQualityScoreStatus(payload.quality.focusScore),
+        illuminationScore: payload.quality.illuminationScore,
+        illuminationStatus: mapQualityScoreStatus(payload.quality.illuminationScore),
+        fieldOfViewScore: payload.quality.fovScore,
+        fieldOfViewStatus: mapQualityScoreStatus(payload.quality.fovScore),
+      },
+      hasGradCAM: Boolean(payload.explainability?.image),
+      gradCAMUrl: payload.explainability?.image || undefined,
+      originalImageUrl: originalDataUrl,
+      enhancedImageUrl: payload.processedImage || undefined,
+    };
+
+    this.saveResultToStorage(result);
+    return ok(result);
+  }
+
+  override async getScreeningResult(
+    screeningId: string
+  ): Promise<ApiResponse<ScreeningResult>> {
+    const stored = this.loadResultFromStorage(screeningId);
+    if (stored) return ok(stored);
+    return fail(
+      'NOT_FOUND',
+      `Screening ${screeningId} not found`,
+      'Screening result was not found in this session. Please run a new screening.'
+    );
   }
 }
 
