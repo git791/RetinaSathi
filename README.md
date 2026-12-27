@@ -10,11 +10,20 @@
 ## Live Demo & Previews
 
 - **Live Demo:** Not hosted publicly right now. The AWS backend is scaled to 0 when idle to save cloud costs. You can run the full app locally in under 5 minutes using the [Setup Guide](#how-to-run-locally).
-- **Screenshots & Video:** *(Add screenshots from your local run to `docs/assets/` and link them here)*
-  - Upload & Quality Check (`/screening/new`)
-  - Screening Result + Grad-CAM (`/screening/[id]/result`)
-  - Ophthalmologist Review Queue (`/review`)
-  - Short demo video or GIF of the upload-to-result flow
+
+### Walkthrough GIF
+
+![NetraMitra Walkthrough](docs/assets/demo.gif)
+
+### Screenshots
+
+| Landing Page (3D Eye Hero) | New Screening (Upload & Quality Gate) |
+| :---: | :---: |
+| ![Landing Page](docs/assets/home-hero.png) | ![New Screening](docs/assets/screening-new.png) |
+
+| Clinical Dashboard (Demo Data) | Ophthalmologist Review Queue (Demo Data) |
+| :---: | :---: |
+| ![Dashboard](docs/assets/dashboard.png) | ![Review Queue](docs/assets/review-queue.png) |
 
 ---
 
@@ -26,7 +35,7 @@
 | **DR Screening (Mock Mode)** | **Mocked** | `MATLAB_MODE=mock` returns a fixed sample result (`Level 2: Moderate DR`, `0.85` confidence) for any valid image so you can test without MATLAB. |
 | **DR Screening (Compiled Mode)** | **Working (Needs Build Files)** | `MATLAB_MODE=compiled` runs the compiled `retinasathimodel` Python package inside the MATLAB Runtime `r2026a` Docker image. Large `.mat` and build binaries are excluded from git (use GitHub Releases or Git LFS). |
 | **Gemini Simple Explanation** | **Working** | `POST /api/v1/explain` uses `gemini-2.5-flash-lite` with strict rules (no medical diagnosis) and 3 automatic retries on network errors. Falls back to a mock message if disabled. |
-| **Screening UI (`/screening/new`, `/screening/[id]/result`)** | **Working** | Works in both `mock` mode (default) and `api` mode (`NEXT_PUBLIC_SCREENING_MODE=api`). |
+| **Screening UI (`/screening/new`, `/screening/[id]/result`)** | **Working** | Works in both `mock` mode (default) and `api` mode (`NEXT_PUBLIC_SCREENING_MODE=api`), sending the uploaded image to `POST /api/v1/screenings` and keeping results after page reload. |
 | **Dashboard, Review Queue, Patients, Reports, Analytics, Simulation** | **Mocked (Demo Data)** | Uses sample data from `src/mock/demoData.ts` with a visible **Demo data** banner. No database is connected yet. |
 | **Lesion Segmentation (Microaneurysms, Exudates, Hemorrhages, Neovascularization)** | **Planned** | **Not built in this MVP.** Grad-CAM shows where the model looked, not exact lesion outlines. |
 | **Raw MATLAB `.m` & Simulink `.slx` Files** | **Not in Repo** | Training scripts, `.m` source files, and `.slx` simulation models are not stored in this repository. |
@@ -214,7 +223,7 @@ The tests in `backend/tests/` create small in-memory PNG and JPEG images automat
 ## How to Run Locally
 
 ### Requirements
-- **Python 3.9+** and **Node.js 18+**
+- **Python 3.11 to 3.13+** and **Node.js 18+**
 - **Optional:** Docker and MATLAB Runtime `R2026a` (for `compiled` mode)
 
 ### 1. Start the Backend (`backend/`)

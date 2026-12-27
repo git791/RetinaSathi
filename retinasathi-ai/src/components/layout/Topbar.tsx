@@ -58,7 +58,7 @@ export const Topbar: React.FC<TopbarProps> = ({
 
   return (
     <header
-      className="h-[64px] bg-white border-b border-[#D9E2EC] flex items-center px-4 gap-4"
+      className="h-[64px] bg-white border-b border-[#D9E2EC] flex items-center px-2.5 sm:px-4 gap-2 sm:gap-4 min-w-0 overflow-hidden"
       role="banner"
     >
       {/* Mobile menu button */}
@@ -72,23 +72,29 @@ export const Topbar: React.FC<TopbarProps> = ({
       </button>
 
       {/* Breadcrumbs */}
-      <nav aria-label="Breadcrumb" className="flex-1 min-w-0 overflow-hidden">
+      <nav aria-label="Breadcrumb" className="flex-1 min-w-0 overflow-hidden pr-1">
         {breadcrumbs.length > 0 ? (
-          <ol className="flex items-center gap-1.5 text-xs sm:text-sm min-w-0 truncate" role="list">
+          <ol className="flex items-center gap-1.5 text-xs sm:text-sm min-w-0" role="list">
             {breadcrumbs.map((crumb, index) => {
               const isLast = index === breadcrumbs.length - 1;
               return (
-                <li key={index} className="flex items-center gap-1.5 min-w-0">
+                <li
+                  key={index}
+                  className={[
+                    'items-center gap-1.5 min-w-0',
+                    isLast ? 'flex flex-1 min-w-0' : 'hidden sm:flex shrink-0',
+                  ].join(' ')}
+                >
                   {index > 0 && (
                     <ChevronRight
                       size={14}
-                      className="text-[#7B8794] shrink-0"
+                      className="text-[#7B8794] shrink-0 hidden sm:inline"
                       aria-hidden
                     />
                   )}
                   {isLast || !crumb.href ? (
                     <span
-                      className={isLast ? 'font-semibold text-[#102A43] truncate' : 'text-[#52606D] truncate'}
+                      className={isLast ? 'font-semibold text-[#102A43] truncate block' : 'text-[#52606D] truncate'}
                       aria-current={isLast ? 'page' : undefined}
                     >
                       {crumb.label}
@@ -111,7 +117,7 @@ export const Topbar: React.FC<TopbarProps> = ({
       </nav>
 
       {/* Right side: language + system status + user */}
-      <div className="flex items-center gap-3 shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
         <LanguageSwitcher variant="light" />
 
         {/* System status */}
