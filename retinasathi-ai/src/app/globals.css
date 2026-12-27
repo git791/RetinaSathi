@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+/* ─── NetraMitra Design System ────────────────────────────────────────────────
+ *
+ * Clinical Calm + Technical Precision
+ * Spec: NetraMitra_Antigravity_UIUX_Spec.md §19-22
+ *
+ * Color system uses Tailwind v4 @theme for token registration.
+ * All clinical status colors must always be accompanied by text/icon —
+ * never communicate status by color alone (WCAG 1.4.1).
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+@theme {
+  /* ── Fonts ──────────────────────────────────────────────────────────────── */
+  --font-inter: var(--font-inter);
+  --font-source-sans: var(--font-source-sans);
+
+  /* ── Primary palette ────────────────────────────────────────────────────── */
+  --color-navy:           #12304A;   /* Deep Clinical Navy — nav, headings, actions */
+  --color-navy-dark:      #0D2236;   /* Darker navy for hover states */
+  --color-navy-light:     #1A4060;   /* Lighter navy */
+  --color-teal:           #0F766E;   /* Primary interactive / active / verified */
+  --color-teal-dark:      #0D655E;   /* Teal hover */
+  --color-teal-light:     #14877E;   /* Teal lighter */
+  --color-sky:            #0EA5E9;   /* Secondary actions / info / links / charts */
+  --color-soft-teal:      #CCFBF1;   /* Selected states / non-critical panels */
+
+  /* ── Neutral palette ────────────────────────────────────────────────────── */
+  --color-background:     #F7FAFC;   /* Page background */
+  --color-surface:        #FFFFFF;   /* Card / panel surface */
+  --color-border:         #D9E2EC;   /* Dividers, card borders */
+  --color-border-strong:  #B8C5D0;   /* Stronger borders */
+  --color-text-primary:   #102A43;   /* Body text / headings */
+  --color-text-secondary: #52606D;   /* Supporting text */
+  --color-text-muted:     #7B8794;   /* Placeholders / timestamps */
+
+  /* ── Clinical status colors ─────────────────────────────────────────────── */
+  /* SUCCESS / NON-REFERABLE */
+  --color-success:        #15803D;
+  --color-success-bg:     #DCFCE7;
+  --color-success-border: #86EFAC;
+  /* WARNING / BORDERLINE */
+  --color-warning:        #B45309;
+  --color-warning-bg:     #FEF3C7;
+  --color-warning-border: #FCD34D;
+  /* CRITICAL / REFERABLE */
+  --color-critical:       #B91C1C;
+  --color-critical-bg:    #FEE2E2;
+  --color-critical-border:#FECACA;
+  /* INFORMATION */
+  --color-info:           #0369A1;
+  --color-info-bg:        #E0F2FE;
+  --color-info-border:    #7DD3FC;
+
+  /* ── Sidebar ─────────────────────────────────────────────────────────────── */
+  --color-sidebar-bg:     #0E2537;   /* Slightly darker than navy */
+  --color-sidebar-text:   #C8D8E8;   /* Sidebar label text */
+  --color-sidebar-muted:  #7A96AE;   /* Sidebar muted / icons inactive */
+  --color-sidebar-active: #0F766E;   /* Active item highlight (teal) */
+  --color-sidebar-hover:  rgba(255,255,255,0.06);
+
+  /* ── Spacing (8px base system) ──────────────────────────────────────────── */
+  --spacing-micro:  4px;
+  --spacing-sm:     8px;
+  --spacing-md:     16px;
+  --spacing-lg:     24px;
+  --spacing-xl:     32px;
+  --spacing-2xl:    48px;
+
+  /* ── Border radius ──────────────────────────────────────────────────────── */
+  --radius-card:    12px;
+  --radius-sm:      6px;
+  --radius-md:      8px;
+  --radius-lg:      16px;
+
+  /* ── Shadows ────────────────────────────────────────────────────────────── */
+  --shadow-card:    0 1px 3px 0 rgba(16,42,67,0.08), 0 1px 2px -1px rgba(16,42,67,0.06);
+  --shadow-card-md: 0 4px 6px -1px rgba(16,42,67,0.08), 0 2px 4px -2px rgba(16,42,67,0.06);
+  --shadow-sidebar: 2px 0 8px 0 rgba(10,24,38,0.18);
+}
+
+/* ─── Base reset / typography ────────────────────────────────────────────── */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  height: 100%;
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* Source Sans 3 for clinical explanation/report content */
+.font-clinical {
+  font-family: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ─── Scrollbars ─────────────────────────────────────────────────────────── */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+/* ─── Focus visible ──────────────────────────────────────────────────────── */
+
+:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ─── Utility: hide scrollbar but keep scroll ────────────────────────────── */
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─── Demo badge animation ───────────────────────────────────────────────── */
+@keyframes demo-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.7; }
+}
+.demo-pulse {
+  animation: demo-pulse 2.4s ease-in-out infinite;
+}
+
+/* ─── Subtle fade-in for page content ────────────────────────────────────── */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fade-in 0.18s ease-out forwards;
+}
