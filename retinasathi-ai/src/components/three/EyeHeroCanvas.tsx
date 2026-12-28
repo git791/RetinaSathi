@@ -150,7 +150,7 @@ function ProceduralEye({ scrollProgress }: EyeSceneProps) {
     <group ref={eyeGroup}>
       {/* Outer glass-like cornea / sclera shell */}
       <mesh ref={corneaRef}>
-        <sphereGeometry args={[1.55, 48, 48]} />
+        <sphereGeometry args={[1.62, 64, 64]} />
         <meshPhysicalMaterial
           color="#b9e6f2"
           transmission={0.86}
@@ -158,20 +158,21 @@ function ProceduralEye({ scrollProgress }: EyeSceneProps) {
           transparent
           roughness={0.08}
           ior={1.4}
-          thickness={0.5}
-          side={THREE.DoubleSide}
+          thickness={0.4}
+          depthWrite={false}
+          side={THREE.FrontSide}
         />
       </mesh>
 
-      {/* Iris ring */}
-      <mesh ref={irisRef} position={[0, 0, 1.38]}>
-        <ringGeometry args={[0.26, 0.64, 48]} />
+      {/* Iris ring (well inside cornea, clear of posterior fundus) */}
+      <mesh ref={irisRef} position={[0, 0, 1.16]}>
+        <ringGeometry args={[0.26, 0.64, 64]} />
         <meshStandardMaterial color="#1f6f78" roughness={0.45} metalness={0.1} transparent opacity={1} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* Inner curved fundus backdrop */}
-      <mesh position={[0, 0, -0.05]}>
-        <sphereGeometry args={[1.52, 48, 48, 0, Math.PI * 2, 0, Math.PI]} />
+      {/* Inner curved posterior fundus hemisphere (only back half, no overlap with iris) */}
+      <mesh position={[0, 0, -0.05]} rotation={[-Math.PI / 2, 0, 0]}>
+        <sphereGeometry args={[1.52, 48, 48, 0, Math.PI * 2, 0, Math.PI * 0.62]} />
         <meshStandardMaterial color="#8c3211" roughness={0.75} side={THREE.BackSide} />
       </mesh>
 

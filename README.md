@@ -11,9 +11,9 @@
 
 - **Live Demo:** Not hosted publicly right now. The AWS backend is scaled to 0 when idle to save cloud costs. You can run the full app locally in under 5 minutes using the [Setup Guide](#how-to-run-locally).
 
-### Walkthrough GIF
+### Walkthrough GIF (Upload -> Result -> Model Attention)
 
-![NetraMitra Walkthrough](docs/assets/demo.gif)
+![NetraMitra Upload to Result Flow](docs/assets/demo.gif)
 
 ### Screenshots
 
